@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Edit Student</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <main class="container narrow">
+        <a class="back-link" href="{{ url_for('home') }}">← Back to students</a>
+        <section class="panel form-panel">
+            <p class="eyebrow">UPDATE RECORD</p>
+            <h1>Edit Student</h1>
+            <form method="POST">
+                <label for="name">Student Name</label>
+                <input id="name" name="name" type="text" value="{{ student.name }}" required>
+                <label for="course">Course</label>
+                <input id="course" name="course" type="text" value="{{ student.course }}" required>
+                <button class="button full-width" type="submit">Update Student</button>
+            </form>
+        </section>
+    </main>
+</body>
+</html>

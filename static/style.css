@@ -1,0 +1,53 @@
+* { box-sizing: border-box; }
+body {
+    margin: 0;
+    min-height: 100vh;
+    background: #f3f6fb;
+    color: #172033;
+    font-family: Arial, Helvetica, sans-serif;
+}
+.container { width: min(1000px, calc(100% - 36px)); margin: 54px auto; }
+.narrow { max-width: 600px; }
+.page-header {
+    display: flex; align-items: center; justify-content: space-between;
+    gap: 24px; margin-bottom: 28px;
+}
+.eyebrow { color: #5272ad; font-size: 12px; font-weight: 700; letter-spacing: 1.5px; }
+h1 { margin: 6px 0 8px; font-size: clamp(26px, 4vw, 36px); }
+.subtitle { color: #68758b; margin: 0; }
+.panel {
+    background: white; border: 1px solid #e5eaf2; border-radius: 14px;
+    padding: 26px; box-shadow: 0 8px 28px rgba(28, 47, 78, .05);
+}
+.panel h2 { margin: 0 0 20px; font-size: 20px; }
+.button {
+    display: inline-block; border: 0; border-radius: 8px; padding: 12px 18px;
+    background: #2856a6; color: white; text-decoration: none; font-weight: 700;
+    cursor: pointer; font-size: 14px;
+}
+.button:hover { background: #1e4385; }
+.table-wrap { overflow-x: auto; }
+table { width: 100%; border-collapse: collapse; text-align: left; }
+th, td { padding: 15px 12px; border-bottom: 1px solid #edf0f5; }
+th { color: #64718a; font-size: 12px; text-transform: uppercase; letter-spacing: .7px; }
+td { font-size: 14px; }
+.actions { display: flex; align-items: center; gap: 14px; }
+.actions form { margin: 0; }
+.text-link, .back-link { color: #2856a6; text-decoration: none; font-weight: 700; }
+.delete-button { border: 0; background: none; color: #c03945; cursor: pointer; font: inherit; }
+.empty-state { padding: 36px 12px; text-align: center; color: #68758b; }
+.empty-state h3 { color: #26344d; margin-bottom: 8px; }
+footer { color: #8a95a8; text-align: center; margin: 26px; font-size: 12px; }
+.back-link { display: inline-block; margin-bottom: 20px; }
+.form-panel h1 { margin-bottom: 24px; }
+label { display: block; margin: 16px 0 7px; font-size: 14px; font-weight: 700; }
+input {
+    width: 100%; padding: 13px 14px; border: 1px solid #d9e0eb;
+    border-radius: 8px; font-size: 15px;
+}
+input:focus { outline: 2px solid #b7cafa; border-color: #5272ad; }
+.full-width { width: 100%; margin-top: 22px; }
+@media (max-width: 650px) {
+    .page-header { align-items: flex-start; flex-direction: column; }
+    .panel { padding: 18px; }
+}
