@@ -1,5 +1,6 @@
 pipeline {
     agent any
+
     stages {
         stage('Checkout') {
             steps {
@@ -7,22 +8,26 @@ pipeline {
                 checkout scm
             }
         }
+
         stage('Install Dependencies') {
             steps {
-                bat 'python -m pip install -r requirements.txt'
+                bat '"C:/Users/Afnan shariff/AppData/Local/Programs/Python/Python312/python.exe" -m pip install -r requirements.txt'
             }
         }
+
         stage('Syntax Check') {
             steps {
-                bat 'python -m compileall -q app.py tests'
+                bat '"C:/Users/Afnan shariff/AppData/Local/Programs/Python/Python312/python.exe" -m compileall -q app.py tests'
             }
         }
+
         stage('Run Unit Tests') {
             steps {
-                bat 'python -m unittest discover -s tests -v'
+                bat '"C:/Users/Afnan shariff/AppData/Local/Programs/Python/Python312/python.exe" -m unittest discover -s tests -v'
             }
         }
     }
+
     post {
         success {
             echo 'BUILD SUCCESSFUL!'
