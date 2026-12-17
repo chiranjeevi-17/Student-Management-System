@@ -9,6 +9,13 @@ pipeline {
             }
         }
 
+        stage('Check Docker Access') {
+            steps {
+                bat 'where docker'
+                bat 'docker version'
+            }
+        }
+
         stage('Install Dependencies') {
             steps {
                 bat '"C:/Users/Afnan shariff/AppData/Local/Programs/Python/Python312/python.exe" -m pip install -r requirements.txt'
