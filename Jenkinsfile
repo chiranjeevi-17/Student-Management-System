@@ -32,15 +32,21 @@ pipeline {
                 bat '"C:/Users/Afnan shariff/AppData/Local/Programs/Python/Python312/python.exe" -m unittest discover -s tests -v'
             }
         }
+
+        stage('Build Docker Image') {
+            steps {
+                echo 'Building Student Management System Docker Image'
+                bat '"C:/Users/Afnan shariff/AppData/Local/Programs/DockerDesktop/resources/bin/docker.exe" build -t student-management-system:%BUILD_NUMBER% .'
+            }
+        }
     }
 
     post {
         success {
-            echo 'BUILD SUCCESSFUL!'
+            echo 'BUILD SUCCESSFUL! Docker image created.'
         }
         failure {
             echo 'BUILD FAILED!'
         }
     }
 }
-
