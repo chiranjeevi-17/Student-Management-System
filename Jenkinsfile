@@ -11,8 +11,7 @@ pipeline {
 
         stage('Check Docker Access') {
             steps {
-                bat 'where docker'
-                bat 'docker version'
+                bat '"C:/Users/Afnan shariff/AppData/Local/Programs/DockerDesktop/resources/bin/docker.exe" version'
             }
         }
 
@@ -44,3 +43,4 @@ pipeline {
         }
     }
 }
+
