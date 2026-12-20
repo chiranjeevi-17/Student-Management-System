@@ -8,6 +8,7 @@ pipeline {
     }
 
     stages {
+
         stage('Checkout') {
             steps {
                 checkout scm
@@ -42,6 +43,30 @@ pipeline {
         stage('Build Docker Image') {
             steps {
                 bat '"%DOCKER_PATH%" build -t student-management-system:%BUILD_NUMBER% .'
+            }
+        }
+
+        stage('Compare Docker Environment') {
+            steps {
+                powershell '''
+                    Write-Host "=== JENKINS ENVIRONMENT ==="
+
+                    Write-Host "Windows user:"
+                    whoami
+
+                    $docker = $env:DOCKER_PATH
+
+                    Write-Host "Docker context:"
+                    & $docker context show
+
+                    Write-Host "DOCKER_HOST:" $env:DOCKER_HOST
+                    Write-Host "DOCKER_CONTEXT:" $env:DOCKER_CONTEXT
+
+                    Write-Host "HTTP_PROXY set:" ([bool]$env:HTTP_PROXY)
+                    Write-Host "HTTPS_PROXY set:" ([bool]$env:HTTPS_PROXY)
+
+                    Write-Host "Docker configuration path:" $env:DOCKER_CONFIG
+                '''
             }
         }
 
@@ -105,11 +130,11 @@ pipeline {
 
     post {
         success {
-            echo 'Pipeline and Docker Hub login test completed successfully.'
+            echo 'Pipeline completed successfully.'
         }
 
         failure {
-            echo 'Pipeline failed. Check the Console Output.'
+            echo 'Pipeline failed. Check Console Output.'
         }
     }
 }
