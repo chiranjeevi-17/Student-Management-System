@@ -50,23 +50,26 @@ pipeline {
                 )]) {
                     bat '''
                         @echo off
-                        echo %DOCKER_TOKEN% | "C:/Users/dheer/AppData/Local/Programs/DockerDesktop/resources/bin/docker.exe" login -u %DOCKER_USER% --password-stdin
+                        if "%DOCKER_USER%"=="dheerajanchan24" (
+                            echo Username binding: OK
+                        ) else (
+                            echo Username binding: WRONG
+                        )
+
+                        if defined DOCKER_TOKEN (
+                            echo Password binding: PRESENT
+                        ) else (
+                            echo Password binding: MISSING
+                        )
                     '''
                 }
-            }
-        }
-
-        stage('Push Docker Image') {
-            steps {
-                bat '"C:/Users/dheer/AppData/Local/Programs/DockerDesktop/resources/bin/docker.exe" tag student-management-system:%BUILD_NUMBER% dheerajanchan24/student-management-system:%BUILD_NUMBER%'
-                bat '"C:/Users/dheer/AppData/Local/Programs/DockerDesktop/resources/bin/docker.exe" push dheerajanchan24/student-management-system:%BUILD_NUMBER%'
             }
         }
     }
 
     post {
         success {
-            echo 'BUILD SUCCESSFUL! Docker image pushed to Docker Hub.'
+            echo 'BUILD SUCCESSFUL! Credential binding test passed.'
         }
         failure {
             echo 'BUILD FAILED!'
