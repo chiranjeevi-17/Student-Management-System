@@ -41,7 +41,7 @@ pipeline {
             }
         }
 
-        stage('Docker Credential Diagnostic') {
+        stage('Docker Hub Login') {
             steps {
                 withCredentials([usernamePassword(
                     credentialsId: 'dockerhub-new',
@@ -49,23 +49,33 @@ pipeline {
                     passwordVariable: 'DOCKER_TOKEN'
                 )]) {
                     powershell '''
-                        Write-Host "Username: $env:DOCKER_USER"
-                        Write-Host "Username length: $($env:DOCKER_USER.Length)"
-                        Write-Host "Token present: $([bool]$env:DOCKER_TOKEN)"
-                        Write-Host "Token length: $($env:DOCKER_TOKEN.Length)"
-                        Write-Host "Token has leading/trailing whitespace: $($env:DOCKER_TOKEN -ne $env:DOCKER_TOKEN.Trim())"
+                        $env:DOCKER_TOKEN |
+                        & "C:/Users/dheer/AppData/Local/Programs/DockerDesktop/resources/bin/docker.exe" login -u $env:DOCKER_USER --password-stdin
+
+                        if ($LASTEXITCODE -ne 0) {
+                            exit $LASTEXITCODE
+                        }
                     '''
                 }
+            }
+        }
+
+        stage('Push Docker Image') {
+            steps {
+                bat '"C:/Users/dheer/AppData/Local/Programs/DockerDesktop/resources/bin/docker.exe" tag student-management-system:%BUILD_NUMBER% dheerajanchan24/student-management-system:%BUILD_NUMBER%'
+
+                bat '"C:/Users/dheer/AppData/Local/Programs/DockerDesktop/resources/bin/docker.exe" push dheerajanchan24/student-management-system:%BUILD_NUMBER%'
             }
         }
     }
 
     post {
         success {
-            echo 'BUILD SUCCESSFUL! Credential diagnostic completed.'
+            echo 'SUCCESS! Student Management System image pushed to Docker Hub.'
         }
+
         failure {
-            echo 'BUILD FAILED!'
+            echo 'BUILD FAILED! Check the Console Output for details.'
         }
     }
 }
