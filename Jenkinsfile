@@ -8,7 +8,6 @@ pipeline {
     }
 
     stages {
-
         stage('Checkout') {
             steps {
                 checkout scm
@@ -50,7 +49,6 @@ pipeline {
             steps {
                 powershell '''
                     Write-Host "=== JENKINS ENVIRONMENT ==="
-
                     Write-Host "Windows user:"
                     whoami
 
@@ -70,13 +68,39 @@ pipeline {
             }
         }
 
+        stage('Inspect Jenkins Docker Context') {
+            steps {
+                powershell '''
+                    $docker = $env:DOCKER_PATH
+
+                    Write-Host "=== WINDOWS USER ==="
+                    whoami
+
+                    Write-Host "=== AVAILABLE CONTEXTS ==="
+                    & $docker context ls
+
+                    Write-Host "=== DEFAULT CONTEXT ==="
+                    & $docker context inspect default
+
+                    Write-Host "=== DOCKER PIPE CHECK ==="
+                    Write-Host "docker_engine:"
+                    Test-Path "\\\\.\\pipe\\docker_engine"
+
+                    Write-Host "dockerDesktopLinuxEngine:"
+                    Test-Path "\\\\.\\pipe\\dockerDesktopLinuxEngine"
+                '''
+            }
+        }
+
         stage('Docker Hub Login Test') {
             steps {
-                withCredentials([usernamePassword(
-                    credentialsId: 'dockerhub-new',
-                    usernameVariable: 'DOCKER_USER',
-                    passwordVariable: 'DOCKER_TOKEN'
-                )]) {
+                withCredentials([
+                    usernamePassword(
+                        credentialsId: 'dockerhub-new',
+                        usernameVariable: 'DOCKER_USER',
+                        passwordVariable: 'DOCKER_TOKEN'
+                    )
+                ]) {
                     powershell '''
                         $ErrorActionPreference = "Stop"
 
@@ -84,7 +108,6 @@ pipeline {
                         $configPath = Join-Path $env:WORKSPACE "docker-auth-test"
 
                         New-Item -ItemType Directory -Force -Path $configPath | Out-Null
-
                         $env:DOCKER_CONFIG = $configPath
 
                         $psi = New-Object System.Diagnostics.ProcessStartInfo
