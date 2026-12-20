@@ -12,32 +12,32 @@ pipeline {
 
         stage('Check Docker Access') {
             steps {
-                bat '"C:/Users/Afnan shariff/AppData/Local/Programs/DockerDesktop/resources/bin/docker.exe" version'
+                bat '"C:/Users/dheer/AppData/Local/Programs/DockerDesktop/resources/bin/docker.exe" version'
             }
         }
 
         stage('Install Dependencies') {
             steps {
-                bat '"C:/Users/Afnan shariff/AppData/Local/Programs/Python/Python312/python.exe" -m pip install -r requirements.txt'
+                bat '"C:/Program Files/Python311/python.exe" -m pip install -r requirements.txt'
             }
         }
 
         stage('Syntax Check') {
             steps {
-                bat '"C:/Users/Afnan shariff/AppData/Local/Programs/Python/Python312/python.exe" -m compileall -q app.py tests'
+                bat '"C:/Program Files/Python311/python.exe" -m compileall -q app.py tests'
             }
         }
 
         stage('Run Unit Tests') {
             steps {
-                bat '"C:/Users/Afnan shariff/AppData/Local/Programs/Python/Python312/python.exe" -m unittest discover -s tests -v'
+                bat '"C:/Program Files/Python311/python.exe" -m unittest discover -s tests -v'
             }
         }
 
         stage('Build Docker Image') {
             steps {
                 echo 'Building Student Management System Docker Image'
-                bat '"C:/Users/Afnan shariff/AppData/Local/Programs/DockerDesktop/resources/bin/docker.exe" build -t student-management-system:%BUILD_NUMBER% .'
+                bat '"C:/Users/dheer/AppData/Local/Programs/DockerDesktop/resources/bin/docker.exe" build -t student-management-system:%BUILD_NUMBER% .'
             }
         }
 
@@ -50,7 +50,7 @@ pipeline {
                 )]) {
                     bat '''
                         @echo off
-                        echo %DOCKER_TOKEN% | "C:/Users/Afnan shariff/AppData/Local/Programs/DockerDesktop/resources/bin/docker.exe" login -u %DOCKER_USER% --password-stdin
+                        echo %DOCKER_TOKEN% | "C:/Users/dheer/AppData/Local/Programs/DockerDesktop/resources/bin/docker.exe" login -u %DOCKER_USER% --password-stdin
                     '''
                 }
             }
@@ -58,8 +58,8 @@ pipeline {
 
         stage('Push Docker Image') {
             steps {
-                bat '"C:/Users/Afnan shariff/AppData/Local/Programs/DockerDesktop/resources/bin/docker.exe" tag student-management-system:%BUILD_NUMBER% ftafnann/student-management-system:%BUILD_NUMBER%'
-                bat '"C:/Users/Afnan shariff/AppData/Local/Programs/DockerDesktop/resources/bin/docker.exe" push ftafnann/student-management-system:%BUILD_NUMBER%'
+                bat '"C:/Users/dheer/AppData/Local/Programs/DockerDesktop/resources/bin/docker.exe" tag student-management-system:%BUILD_NUMBER% dheerajanchan24/student-management-system:%BUILD_NUMBER%'
+                bat '"C:/Users/dheer/AppData/Local/Programs/DockerDesktop/resources/bin/docker.exe" push dheerajanchan24/student-management-system:%BUILD_NUMBER%'
             }
         }
     }
