@@ -25,25 +25,23 @@ pipeline {
 
         stage('Syntax Check') {
             steps {
-                bat '"C:/Program Files/Python311/python.exe" -m compileall -q app.py tests'
+                bat '"C:/Program Files/Python311/python.exe" -m py_compile app.py'
             }
         }
 
         stage('Run Unit Tests') {
             steps {
-                bat '"C:/Program Files/Python311/python.exe" -m unittest discover -s tests -v'
+                bat '"C:/Program Files/Python311/python.exe" -m unittest discover -v'
             }
         }
 
         stage('Build Docker Image') {
             steps {
-                echo 'Building Student Management System Docker Image'
-
                 bat '"C:/Users/dheer/AppData/Local/Programs/DockerDesktop/resources/bin/docker.exe" build -t student-management-system:%BUILD_NUMBER% .'
             }
         }
 
-        stage('Docker Hub Login') {
+        stage('Docker Token Fingerprint') {
             steps {
                 withCredentials([usernamePassword(
                     credentialsId: 'dockerhub-new',
@@ -51,59 +49,33 @@ pipeline {
                     passwordVariable: 'DOCKER_TOKEN'
                 )]) {
                     powershell '''
-                        $dockerPath = "C:/Users/dheer/AppData/Local/Programs/DockerDesktop/resources/bin/docker.exe"
+                        $bytes = [System.Text.Encoding]::UTF8.GetBytes($env:DOCKER_TOKEN)
+                        $sha = [System.Security.Cryptography.SHA256]::Create()
+                        $hash = [BitConverter]::ToString($sha.ComputeHash($bytes)).Replace("-", "")
 
-                        $psi = New-Object System.Diagnostics.ProcessStartInfo
-                        $psi.FileName = $dockerPath
-                        $psi.Arguments = "login --username `"$env:DOCKER_USER`" --password-stdin"
-                        $psi.RedirectStandardInput = $true
-                        $psi.RedirectStandardOutput = $true
-                        $psi.RedirectStandardError = $true
-                        $psi.UseShellExecute = $false
-                        $psi.CreateNoWindow = $true
+                        Write-Host "Jenkins username: $env:DOCKER_USER"
+                        Write-Host "Jenkins fingerprint: $hash"
 
-                        $process = [System.Diagnostics.Process]::Start($psi)
-
-                        $process.StandardInput.WriteLine($env:DOCKER_TOKEN)
-                        $process.StandardInput.Close()
-
-                        $output = $process.StandardOutput.ReadToEnd()
-                        $errorOutput = $process.StandardError.ReadToEnd()
-
-                        $process.WaitForExit()
-
-                        if ($output) {
-                            Write-Host $output
-                        }
-
-                        if ($errorOutput) {
-                            Write-Host $errorOutput
-                        }
-
-                        if ($process.ExitCode -ne 0) {
-                            exit $process.ExitCode
-                        }
+                        $sha.Dispose()
                     '''
                 }
             }
         }
 
-        stage('Push Docker Image') {
+        stage('Push Instructions') {
             steps {
-                bat '"C:/Users/dheer/AppData/Local/Programs/DockerDesktop/resources/bin/docker.exe" tag student-management-system:%BUILD_NUMBER% dheerajanchan24/student-management-system:%BUILD_NUMBER%'
-
-                bat '"C:/Users/dheer/AppData/Local/Programs/DockerDesktop/resources/bin/docker.exe" push dheerajanchan24/student-management-system:%BUILD_NUMBER%'
+                echo 'Fingerprint diagnostic completed. Docker login and push are temporarily disabled.'
             }
         }
     }
 
     post {
         success {
-            echo 'SUCCESS! Student Management System image pushed to Docker Hub.'
+            echo 'Pipeline completed successfully. Check the Jenkins fingerprint against the local fingerprint.'
         }
 
         failure {
-            echo 'BUILD FAILED! Check Console Output.'
+            echo 'Pipeline failed. Check the Console Output for the failing stage.'
         }
     }
 }
